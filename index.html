@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFchat</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080d17;color:#edf3ff;
+ font-family:Arial,sans-serif;height:100vh;
+ display:flex;flex-direction:column
+}
+
+header{
+ height:65px;background:#101a2a;
+ border-bottom:1px solid #26364d;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px
+}
+
+.logo{font-size:25px;font-weight:bold;color:#59aaff}
+.header-actions{display:flex;gap:12px;align-items:center}
+.header-actions button{
+ background:transparent;color:#a9c9ed;
+ border:1px solid #344762;padding:8px 12px
+}
+
+main{
+ flex:1;width:100%;max-width:850px;
+ margin:auto;display:flex;flex-direction:column;
+ padding:20px;overflow:hidden
+}
+
+.welcome{text-align:center;margin:auto}
+.welcome h1{font-size:38px;margin-bottom:12px}
+.welcome h1 span{color:#59aaff}
+.welcome p{color:#8d9db5;line-height:1.7}
+
+#messages{
+ display:none;flex:1;overflow-y:auto;
+ padding:12px 0
+}
+
+.message{
+ max-width:85%;padding:13px 16px;
+ border-radius:15px;margin-bottom:14px;
+ line-height:1.6;white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
+.user{background:#1766b5;margin-left:auto}
+.bot{background:#172438;border:1px solid #2c405b}
+
+.composer{
+ position:relative;background:#111d2e;
+ border:1px solid #30435e;border-radius:18px;
+ padding:12px;margin-top:15px
+}
+
+.input-row{display:flex;gap:9px;align-items:center}
+
+input[type=text]{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;font-size:16px;
+ padding:10px
+}
+
+button{cursor:pointer;font-weight:bold}
+.send{
+ background:#2588e8;color:white;border:0;
+ padding:12px 16px;border-radius:12px
+}
+
+.plus{
+ background:#243750;color:#8cc8ff;
+ border:1px solid #385372;
+ width:43px;height:43px;border-radius:12px;
+ font-size:24px
+}
+
+#menu{
+ display:none;position:absolute;bottom:75px;left:10px;
+ width:230px;background:#172438;
+ border:1px solid #3a506e;border-radius:15px;
+ padding:8px;z-index:10;
+ box-shadow:0 10px 35px #0009
+}
+
+.menu-item{
+ display:flex;align-items:center;gap:12px;
+ width:100%;padding:13px 10px;
+ background:transparent;border:0;
+ color:#e5efff;text-align:left;
+ border-radius:9px;font-size:14px
+}
+.menu-item:hover{background:#263d5c}
+
+#attachments{
+ display:flex;gap:8px;flex-wrap:wrap;
+ margin-top:10px
+}
+
+.attachment{
+ background:#20344d;color:#b8d8ff;
+ padding:7px 10px;border-radius:9px;
+ font-size:12px;overflow-wrap:anywhere
+}
+
+#pluginPanel{
+ display:none;background:#142238;
+ border:1px solid #344b6b;border-radius:14px;
+ padding:15px;margin-bottom:12px;
+ line-height:1.6
+}
+
+#pluginPanel button{
+ background:#263e5d;color:white;
+ border:0;border-radius:8px;padding:9px
+}
+
+#pluginPanel input{
+ background:#0c1626;color:white;
+ padding:10px;border:1px solid #425a78;
+ border-radius:8px;width:100%;margin:8px 0
+}
+
+footer{text-align:center;color:#64748b;font-size:11px;padding:12px}
+
+@media(max-width:500px){
+ main{padding:12px}
+ .welcome h1{font-size:30px}
+ .message{max-width:94%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">✦ AFchat</div>
+ <div class="header-actions">
+  <span style="color:#55d99a;font-size:12px">● Ready</span>
+  <button onclick="newChat()">New chat</button>
+ </div>
+</header>
+
+<main>
+
+ <section class="welcome" id="welcome">
+  <h1>Hello, <span>there!</span></h1>
+  <p>Welcome to AFchat.<br>
+  What would you like to explore today?</p>
+ </section>
+
+ <section id="messages"></section>
+
+ <div id="pluginPanel">
+  <strong>🧩 AFchat Plugins</strong>
+  <p style="color:#aabbd1;font-size:13px;margin:8px 0">
+   No external plugins connected yet.
+  </p>
+  <strong>Built-in calculator</strong>
+  <input id="calcInput" placeholder="Example: 25 * 4">
+  <button onclick="calculate()">Calculate</button>
+  <p id="calcResult"></p>
+ </div>
+
+ <div class="composer">
+
+  <div id="menu">
+   <button class="menu-item" onclick="openCamera()">📷 Camera</button>
+   <button class="menu-item" onclick="openPhotos()">🖼️ Photos</button>
+   <button class="menu-item" onclick="openFiles()">📁 Files</button>
+   <button class="menu-item" onclick="webSearch()">🌐 Web search</button>
+   <button class="menu-item" onclick="togglePlugins()">🧩 Plugins</button>
+   <button class="menu-item" onclick="startVoice()">🎤 Voice typing</button>
+  </div>
+
+  <div class="input-row">
+   <button class="plus" onclick="toggleMenu()">+</button>
+
+   <input id="userInput" type="text"
+    placeholder="Message AFchat..."
+    autocomplete="off">
+
+   <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+
+  <div id="attachments"></div>
+
+ </div>
+
+</main>
+
+<footer>AFchat · Your AI, your creation.</footer>
+
+<input type="file" id="cameraInput"
+ accept="image/*" capture="environment" hidden>
+
+<input type="file" id="photoInput"
+ accept="image/*" multiple hidden>
+
+<input type="file" id="fileInput" multiple hidden>
+
+<script>
+const input=document.getElementById("userInput");
+const messages=document.getElementById("messages");
+const welcome=document.getElementById("welcome");
+const menu=document.getElementById("menu");
+const attachments=document.getElementById("attachments");
+const pluginPanel=document.getElementById("pluginPanel");
+
+let selectedFiles=[];
+
+function toggleMenu(){
+ menu.style.display=menu.style.display==="block"?"none":"block";
+}
+
+function closeMenu(){menu.style.display="none"}
+
+function openCamera(){
+ closeMenu();
+ document.getElementById("cameraInput").click();
+}
+
+function openPhotos(){
+ closeMenu();
+ document.getElementById("photoInput").click();
+}
+
+function openFiles(){
+ closeMenu();
+ document.getElementById("fileInput").click();
+}
+
+function addFiles(files){
+ for(const file of files){
+  selectedFiles.push(file);
+
+  const chip=document.createElement("div");
+  chip.className="attachment";
+  chip.textContent="📎 "+file.name;
+  attachments.appendChild(chip);
+ }
+}
+
+document.getElementById("cameraInput").addEventListener("change",e=>{
+ addFiles(e.target.files);
+ e.target.value="";
+});
+
+document.getElementById("photoInput").addEventListener("change",e=>{
+ addFiles(e.target.files);
+ e.target.value="";
+});
+
+document.getElementById("fileInput").addEventListener("change",e=>{
+ addFiles(e.target.files);
+ e.target.value="";
+});
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function showChat(){
+ welcome.style.display="none";
+ messages.style.display="block";
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+
+ if(!text && selectedFiles.length===0)return;
+
+ showChat();
+
+ let display=text || "Sent attachments:";
+
+ if(selectedFiles.length){
+  display+="\n\nAttachments: "+
+  selectedFiles.map(f=>f.name).join(", ");
+ }
+
+ addMessage(display,"user");
+
+ input.value="";
+ selectedFiles=[];
+ attachments.innerHTML="";
+
+ addMessage(
+  "AFchat's real AI brain is not connected yet. This is the working interface. We'll connect an AI backend next!",
+  "bot"
+ );
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+function webSearch(){
+ closeMenu();
+ const query=input.value.trim();
+
+ if(!query){
+  input.focus();
+  input.placeholder="Type a search query first...";
+  return;
+ }
+
+ window.open(
+  "https://www.google.com/search?q="+encodeURIComponent(query),
+  "_blank","noopener"
+ );
+}
+
+function togglePlugins(){
+ closeMenu();
+ pluginPanel.style.display=
+ pluginPanel.style.display==="block"?"none":"block";
+}
+
+function calculate(){
+ const value=document.getElementById("calcInput").value.trim();
+ const result=document.getElementById("calcResult");
+
+ if(!/^[0-9+\-*/().%\s]+$/.test(value)){
+  result.textContent="Please enter a valid arithmetic expression.";
+  return;
+ }
+
+ try{
+  const tokens=value.match(/(?:\d+\.?\d*|\.\d+|[()+\-*/%])/g);
+  if(!tokens || tokens.join("")!==value.replace(/\s/g,"")){
+   throw Error();
+  }
+
+  const output=Function('"use strict";return ('+value+')')();
+
+  if(!Number.isFinite(output))throw Error();
+
+  result.textContent="Result: "+output;
+ }catch{
+  result.textContent="Unable to calculate. Check your expression.";
+ }
+}
+
+function startVoice(){
+ closeMenu();
+
+ const SpeechRecognition=
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Voice typing is not supported in this browser.");
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.interimResults=false;
+
+ recognition.onresult=e=>{
+  input.value+=(input.value?" ":"")+
+  e.results[0][0].transcript;
+ };
+
+ recognition.onerror=()=>{
+  alert("Voice recognition could not start. Check microphone permission.");
+ };
+
+ recognition.start();
+}
+
+function newChat(){
+ messages.innerHTML="";
+ messages.style.display="none";
+ welcome.style.display="block";
+ pluginPanel.style.display="none";
+ selectedFiles=[];
+ attachments.innerHTML="";
+ input.value="";
+ closeMenu();
+}
+</script>
+
+</body>
+</html>
